@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farbabgleich-Tool · 0.0.0-dev+d9b0ee0</title>
+<title>Farbabgleich-Tool · 0.1.0 (Kandidat)</title>
 <style>
   :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
   body { max-width: 40rem; margin: 0 auto; padding: 1rem; }
@@ -18,7 +18,7 @@
 <body>
 <header>
   <h1>Farbabgleich-Tool für Deuteranomalie</h1>
-  <p>Version <span class="badge" id="app-version">0.0.0-dev+d9b0ee0</span></p>
+  <p>Version <span class="badge" id="app-version">0.1.0 (Kandidat)</span></p>
 </header>
 <main>
   <p>Das Tool ist in Entwicklung. Es soll zeigen, wie Menschen mit Deuteranomalie und Normalsichtige Farben wahrnehmen: spektral berechnet, unter verschiedenem Licht, auf Bildschirm oder Oberfläche, mit oder ohne Filterbrille. Es läuft später offline als Web-App.</p>
@@ -94,6 +94,8 @@
 <li><span class="st">✓ bestanden</span> data validation and manifest › every data file used by the core is listed in the manifest (hashes: pytest)</li></ul></details>
   <h2>Versionen</h2>
   <section><h3>In Arbeit (noch nicht freigegeben)</h3>
+<p>Keine Einträge.</p></section>
+<section><h3>Version 0.1.0 · Kandidat, noch nicht freigegeben <span class="date">(2026-11-27)</span> · <a href="versionen/v0.1.0.html">Kandidat öffnen</a></h3>
 <h4>Hinzugefügt</h4>
 <ul><li>Agentischer Workspace nach Strukturanweisung v3.4.1 (AGENTS.md, CLAUDE.md, <code>.agentic/</code>, Hooks, Versionsführung). Noch kein Programmcode.</li>
 <li><code>docs/LASTENHEFT.md</code> als Markdown-Fassung des Lastenhefts.</li>
@@ -101,9 +103,10 @@
 <li>Öffentliche Seite https://jaibai5.github.io/farbabgleich-tool/ als Platzhalter mit Versionsnummer und Versionsverlauf.</li>
 <li>MS1: Datenpipeline (<code>data-pipeline/</code>, Python + colour-science 0.4.7) erzeugt Zapfenkurven, Normspektralwerte, D65, Display-Profile, 20 Testfarben, Oberflächenspektren und Referenzwerte samt Manifest mit Hashes.</li>
 <li>MS1: Rechenkern (<code>core/</code>, TypeScript): spektrale Kette, Machado-Simulation, Kompensation k, sRGB/P3, CIELAB, ΔE2000, Display-Profile (Referenz-CRT, sRGB-LCD und OLED-P3 als Gauß-Platzhalter).</li>
-<li>MS1: 64 Kern-Tests und 13 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2, ergänzt nach den Reviews); Lint verbietet Netzwerk-APIs im Code.</li>
+<li>MS1: 67 Kern-Tests und 14 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2, ergänzt nach den Reviews); Lint verbietet Netzwerk-APIs im Code.</li>
 <li>MS1: Verwechslungspaare fallen auf allen Display-Profilen zusammen; eindeutige Farbnamen (Oliv, Blaugrün, Hell-/Neutral-/Silbergrau); realistischere Platzhalter-Grundfarben; Testbericht des Rechenkerns auf der öffentlichen Seite.</li>
-<li>MS1: Sieben unabhängige Reviews (Physiker, Sehforscher, Mobile/Display, Architekt, QA, N1, N2) unter <code>docs/reviews/MS1/</code>.</li></ul></section>
+<li>MS1: Sieben unabhängige Reviews (Physiker, Sehforscher, Mobile/Display, Architekt, QA, N1, N2) unter <code>docs/reviews/MS1/</code>.</li>
+<li>Release-Datei <code>farbabgleich-v0.1.0.html</code>: Rechenkern als Programmcode mit Selbsttest im Browser und Testbericht, ohne Spektraldaten (offline). Kandidaten erscheinen auf der öffentlichen Seite als „noch nicht freigegeben“.</li></ul></section>
 </main>
 </body>
 </html>

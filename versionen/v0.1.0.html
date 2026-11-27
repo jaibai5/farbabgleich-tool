@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Farbabgleich-Tool 0.1.0 · Rechenkern</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+  body { max-width: 44rem; margin: 0 auto; padding: 1rem; }
+  .badge { display: inline-block; border: 2px solid currentColor; border-radius: .4rem; padding: .1rem .5rem; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #8888; padding: .25rem; text-align: left; vertical-align: top; }
+  details { margin: .3rem 0; } summary { cursor: pointer; } .st, td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Farbabgleich-Tool für Deuteranomalie</h1>
+  <p>Version <span class="badge" id="app-version">0.1.0</span> vom 2026-11-27 · Meilenstein MS1 (Rechenkern) · Kern-Quellstand <code>d9b0ee06d8ae</code></p>
+</header>
+<main>
+  <p>Diese Version enthält nur den <strong>Rechenkern</strong>, noch keine bedienbare App (die folgt mit MS2). Diese Datei funktioniert offline und lädt nichts aus dem Netz. Sie enthält den Kern als Programmcode, aber <strong>keine Spektraldaten</strong> (Zapfenkurven, Normspektralwerte, Display-Profile).</p>
+  <p><strong>Hinweis:</strong> Das Tool ersetzt keine augenärztliche Diagnose.</p>
+  <h2>Selbsttest in diesem Browser</h2>
+  <p>Der eingebettete Kern rechnet beim Öffnen fünf Prüfwerte mit veröffentlichten Sollwerten nach.</p>
+  <table><thead><tr><th>Prüfung</th><th>Ergebnis</th><th>Wert</th></tr></thead><tbody id="selfcheck"><tr><td colspan="3">JavaScript ist aus: Der Selbsttest läuft nicht.</td></tr></tbody></table>
+  <h2>Testbericht (Build-Zeitpunkt)</h2>
+  <p>Stand 2026-11-27: <strong>67 von 67 Tests bestanden</strong>. Geprüft gegen die Referenzbibliothek colour-science (Simulation nach Machado 2009, ΔE2000, Farbräume).</p>
+  <details><summary>colorimetry.test.ts: 4 von 4 bestanden</summary><ul><li><span class="st">✓ bestanden</span> colorimetry vs colour-science › sRGB and Display P3 matrices</li>
+<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › sRGB transfer functions</li>
+<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › XYZ and Lab of the 20 test colours</li>
+<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › Lab of out-of-gamut and negative XYZ (unclipped values, Pflichtenheft 3.5)</li></ul></details>
+<details><summary>deltaE2000.test.ts: 3 von 3 bestanden</summary><ul><li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › Sharma et al. (2005) test pairs: published values and colour-science</li>
+<li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › is symmetric on the Sharma pairs</li>
+<li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › 300 random pairs against colour-science</li></ul></details>
+<details><summary>machado.test.ts: 36 von 36 bestanden</summary><ul><li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › test colours and ids match the reference</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › matrices for 0..20 nm agree with colour.matrix_anomalous_trichromacy_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 4 nm: every test colour dE2000 &lt; 0.5</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 8 nm: every test colour dE2000 &lt; 0.5</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 12 nm: every test colour dE2000 &lt; 0.5</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 16 nm: every test colour dE2000 &lt; 0.5</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 20 nm: every test colour dE2000 &lt; 0.5</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 4 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 8 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 12 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 16 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 20 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 4 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 8 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 12 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 16 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 20 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-02: 0 nm is the identity › max linear deviation &lt; 1e-9 (matrix and full spectral chain)</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › six pairs exist, three of them are gate pairs</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › rot-braun</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › rosa-grau</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › violett-blau</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › oliv-orange</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › blaugruen-grau</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › tuerkis-grau</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › negative control: a pure lightness difference is not compressed (dE12 / dE0 &gt;= 0.9)</li>
+<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › pair difference shrinks monotonically with the shift (2 nm steps)</li>
+<li><span class="st">✓ bestanden</span> chain properties › k = 1 gives bit-identical results to no compensation (F-08)</li>
+<li><span class="st">✓ bestanden</span> chain properties › k &gt; 1 enlarges the simulated difference of every confusion pair at 12 nm</li>
+<li><span class="st">✓ bestanden</span> chain properties › k only scales the red-green channel (WS and YB unchanged)</li>
+<li><span class="st">✓ bestanden</span> chain properties › spectral chain for display stimuli equals the Machado matrix</li>
+<li><span class="st">✓ bestanden</span> chain properties › is linear: sim(a x + b y) = a sim(x) + b sim(y)</li>
+<li><span class="st">✓ bestanden</span> chain properties › white stays white for every shift (row normalisation)</li>
+<li><span class="st">✓ bestanden</span> chain properties › rejects shifts outside 0..20 nm and k &lt; 1</li>
+<li><span class="st">✓ bestanden</span> chain properties › F-10: the peak of the anomalous M curve moves monotonically from M towards L</li>
+<li><span class="st">✓ bestanden</span> chain properties › condition number of Phi is finite up to 18 nm (input for the inverse mode, MS4)</li></ul></details>
+<details><summary>surfaces-displays.test.ts: 24 von 24 bestanden</summary><ul><li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › has 4-6 surface spectra with references</li>
+<li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › XYZ/Lab from the 1 nm original match colour.sd_to_XYZ; LMS match the Riemann sum</li>
+<li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › core functions: spectrumXyz and coneExcitation (trapezoidal rule, used by the chain) match the references</li>
+<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › normal observer (CIELAB) and simulated observers at 12 and 20 nm</li>
+<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › neutral surface stays nearly neutral for 0, 12 and 20 nm</li>
+<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › grey surface under D65 renders nearly neutral for the normal observer</li>
+<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › srgb-lcd: primaries hit the targets (delta u'v' &lt; 0.005) or the deviation is documented</li>
+<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › oled-p3: primaries hit the targets (delta u'v' &lt; 0.005) or the deviation is documented</li>
+<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › srgb-lcd: RGB(1,1,1) is D65 with Y = 1</li>
+<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › oled-p3: RGB(1,1,1) is D65 with Y = 1</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › in-gamut colour: CSS string, flag, round trip</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › out-of-gamut colour is flagged, clipped for CSS, Lab from unclipped value</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › a P3 colour outside sRGB is flagged for sRGB output but not for P3 output</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › gamut tolerance: 1e-7 outside counts as inside, 1e-5 outside does not</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › sRGB-LCD context with P3 output</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › rejects NaN and Infinity instead of producing invalid CSS</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › sRGB red is inside Display P3</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › QG-SIM-03 on oled-p3 (ADR-0008): pairs differ at 0 nm, collapse at 20 nm, shrink monotonically</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › QG-SIM-03 on srgb-lcd (ADR-0008): pairs differ at 0 nm, collapse at 20 nm, shrink monotonically</li>
+<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › spectral vs nominal colorimetry of the Gauss profiles differs by less than dE2000 0.5 (REV-MS1-MD-03/PHY-06)</li>
+<li><span class="st">✓ bestanden</span> data validation and manifest › rejects data that is not on the compute grid</li>
+<li><span class="st">✓ bestanden</span> data validation and manifest › linear resampling keeps stored samples and zero-fills outside the domain</li>
+<li><span class="st">✓ bestanden</span> data validation and manifest › rejects invalid swatches</li>
+<li><span class="st">✓ bestanden</span> data validation and manifest › every data file used by the core is listed in the manifest (hashes: pytest)</li></ul></details>
+  <h2>Änderungen in 0.1.0</h2>
+  <h3>Hinzugefügt</h3>
+<ul><li>Agentischer Workspace nach Strukturanweisung v3.4.1 (AGENTS.md, CLAUDE.md, <code>.agentic/</code>, Hooks, Versionsführung). Noch kein Programmcode.</li>
+<li><code>docs/LASTENHEFT.md</code> als Markdown-Fassung des Lastenhefts.</li>
+<li><code>docs/PFLICHTENHEFT.md</code> (freigegeben): Architektur, Rechenmodell, Datenmodell, Testplan, Rollen je Meilenstein.</li>
+<li>Öffentliche Seite https://jaibai5.github.io/farbabgleich-tool/ als Platzhalter mit Versionsnummer und Versionsverlauf.</li>
+<li>MS1: Datenpipeline (<code>data-pipeline/</code>, Python + colour-science 0.4.7) erzeugt Zapfenkurven, Normspektralwerte, D65, Display-Profile, 20 Testfarben, Oberflächenspektren und Referenzwerte samt Manifest mit Hashes.</li>
+<li>MS1: Rechenkern (<code>core/</code>, TypeScript): spektrale Kette, Machado-Simulation, Kompensation k, sRGB/P3, CIELAB, ΔE2000, Display-Profile (Referenz-CRT, sRGB-LCD und OLED-P3 als Gauß-Platzhalter).</li>
+<li>MS1: 67 Kern-Tests und 14 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2, ergänzt nach den Reviews); Lint verbietet Netzwerk-APIs im Code.</li>
+<li>MS1: Verwechslungspaare fallen auf allen Display-Profilen zusammen; eindeutige Farbnamen (Oliv, Blaugrün, Hell-/Neutral-/Silbergrau); realistischere Platzhalter-Grundfarben; Testbericht des Rechenkerns auf der öffentlichen Seite.</li>
+<li>MS1: Sieben unabhängige Reviews (Physiker, Sehforscher, Mobile/Display, Architekt, QA, N1, N2) unter <code>docs/reviews/MS1/</code>.</li>
+<li>Release-Datei <code>farbabgleich-v0.1.0.html</code>: Rechenkern als Programmcode mit Selbsttest im Browser und Testbericht, ohne Spektraldaten (offline). Kandidaten erscheinen auf der öffentlichen Seite als „noch nicht freigegeben“.</li></ul>
+</main>
+<script>
+var FarbenCore=(function(){var m={};function define(id,deps,fn){var e={};m[id]=e;fn.apply(null,deps.map(function(d){return d==="require"?null:d==="exports"?e:m[d];}));}
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+define("linalg", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.matVec = matVec;
+    exports.matMul = matMul;
+    exports.det = det;
+    exports.inv = inv;
+    exports.fromColumns = fromColumns;
+    exports.scaleRows = scaleRows;
+    exports.rowSums = rowSums;
+    exports.conditionNumber = conditionNumber;
+    function matVec(m, v) {
+        return [
+            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+        ];
+    }
+    function matMul(a, b) {
+        const col = (j) => [b[0][j], b[1][j], b[2][j]];
+        const c0 = matVec(a, col(0));
+        const c1 = matVec(a, col(1));
+        const c2 = matVec(a, col(2));
+        return [
+            [c0[0], c1[0], c2[0]],
+            [c0[1], c1[1], c2[1]],
+            [c0[2], c1[2], c2[2]],
+        ];
+    }
+    function det(m) {
+        return (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+            m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+            m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]));
+    }
+    function inv(m) {
+        const d = det(m);
+        if (d === 0 || !Number.isFinite(d))
+            throw new Error("matrix is singular");
+        const [[a, b, c], [e, f, g], [h, i, j]] = m;
+        return [
+            [(f * j - g * i) / d, (c * i - b * j) / d, (b * g - c * f) / d],
+            [(g * h - e * j) / d, (a * j - c * h) / d, (c * e - a * g) / d],
+            [(e * i - f * h) / d, (b * h - a * i) / d, (a * f - b * e) / d],
+        ];
+    }
+    function fromColumns(c0, c1, c2) {
+        return [
+            [c0[0], c1[0], c2[0]],
+            [c0[1], c1[1], c2[1]],
+            [c0[2], c1[2], c2[2]],
+        ];
+    }
+    function scaleRows(m, s) {
+        return [
+            [m[0][0] / s[0], m[0][1] / s[0], m[0][2] / s[0]],
+            [m[1][0] / s[1], m[1][1] / s[1], m[1][2] / s[1]],
+            [m[2][0] / s[2], m[2][1] / s[2], m[2][2] / s[2]],
+        ];
+    }
+    function rowSums(m) {
+        return [m[0][0] + m[0][1] + m[0][2], m[1][0] + m[1][1] + m[1][2], m[2][0] + m[2][1] + m[2][2]];
+    }
+    function conditionNumber(m) {
+        const norm = (a) => Math.max(...a.map((r) => Math.abs(r[0]) + Math.abs(r[1]) + Math.abs(r[2])));
+        return norm(m) * norm(inv(m));
+    }
+});
+define("spectrum", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.GRID_LENGTH = exports.GRID_STEP = exports.GRID_END = exports.GRID_START = void 0;
+    exports.wavelengthAt = wavelengthAt;
+    exports.toComputeGrid = toComputeGrid;
+    exports.multiply = multiply;
+    exports.trapz = trapz;
+    exports.trapzDot = trapzDot;
+    exports.riemannDot = riemannDot;
+    exports.GRID_START = 380;
+    exports.GRID_END = 780;
+    exports.GRID_STEP = 1;
+    exports.GRID_LENGTH = (exports.GRID_END - exports.GRID_START) / exports.GRID_STEP + 1;
+    function wavelengthAt(i) {
+        return exports.GRID_START + i * exports.GRID_STEP;
+    }
+    function toComputeGrid(s) {
+        const out = new Float64Array(exports.GRID_LENGTH);
+        const n = s.values.length;
+        if (n === 0 || s.step <= 0)
+            throw new Error("invalid stored spectrum");
+        const end = s.start + (n - 1) * s.step;
+        for (let i = 0; i < exports.GRID_LENGTH; i++) {
+            const wl = wavelengthAt(i);
+            if (wl < s.start || wl > end)
+                continue;
+            const pos = (wl - s.start) / s.step;
+            const k = Math.floor(pos);
+            const t = pos - k;
+            const v0 = s.values[k] ?? 0;
+            out[i] = t === 0 ? v0 : v0 + t * ((s.values[k + 1] ?? 0) - v0);
+        }
+        return out;
+    }
+    function multiply(...spectra) {
+        const out = new Float64Array(exports.GRID_LENGTH).fill(1);
+        for (const s of spectra)
+            for (let i = 0; i < exports.GRID_LENGTH; i++)
+                out[i] = (out[i] ?? 0) * (s[i] ?? 0);
+        return out;
+    }
+    function trapz(f) {
+        let sum = 0;
+        for (let i = 0; i < f.length; i++)
+            sum += f[i] ?? 0;
+        return (sum - 0.5 * ((f[0] ?? 0) + (f[f.length - 1] ?? 0))) * exports.GRID_STEP;
+    }
+    function trapzDot(a, b) {
+        const n = a.length;
+        let sum = 0;
+        for (let i = 0; i < n; i++)
+            sum += (a[i] ?? 0) * (b[i] ?? 0);
+        return (sum - 0.5 * ((a[0] ?? 0) * (b[0] ?? 0) + (a[n - 1] ?? 0) * (b[n - 1] ?? 0))) * exports.GRID_STEP;
+    }
+    function riemannDot(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.length; i++)
+            sum += (a[i] ?? 0) * (b[i] ?? 0);
+        return sum * exports.GRID_STEP;
+    }
+});
+define("observer", ["require", "exports", "spectrum"], function (require, exports, spectrum_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.MAX_SHIFT_NM = void 0;
+    exports.checkShift = checkShift;
+    exports.anomalousCones = anomalousCones;
+    exports.peakIndex = peakIndex;
+    exports.MAX_SHIFT_NM = 20;
+    function alpha(d) {
+        return (exports.MAX_SHIFT_NM - d) / exports.MAX_SHIFT_NM;
+    }
+    function checkShift(d) {
+        if (!Number.isFinite(d) || d < 0 || d > exports.MAX_SHIFT_NM) {
+            throw new RangeError(`cone shift must be within [0, ${exports.MAX_SHIFT_NM}] nm, got ${d}`);
+        }
+    }
+    function anomalousCones(cones, deltaM, deltaL = 0) {
+        checkShift(deltaM);
+        checkShift(deltaL);
+        if (deltaM === 0 && deltaL === 0)
+            return cones;
+        const areaL = (0, spectrum_1.trapz)(cones.l);
+        const areaM = (0, spectrum_1.trapz)(cones.m);
+        const n = cones.l.length;
+        const l = new Float64Array(n);
+        const m = new Float64Array(n);
+        const aL = alpha(deltaL);
+        const aM = alpha(deltaM);
+        for (let i = 0; i < n; i++) {
+            const L = cones.l[i] ?? 0;
+            const M = cones.m[i] ?? 0;
+            l[i] = aL * L + ((0.96 * areaL) / areaM) * (1 - aL) * M;
+            m[i] = aM * M + ((1 / 0.96) * areaM / areaL) * (1 - aM) * L;
+        }
+        return { l, m, s: cones.s };
+    }
+    function peakIndex(s) {
+        let best = 0;
+        for (let i = 1; i < s.length; i++)
+            if ((s[i] ?? 0) > (s[best] ?? 0))
+                best = i;
+        return best;
+    }
+});
+define("opponent", ["require", "exports", "linalg", "spectrum"], function (require, exports, linalg_1, spectrum_2) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.OPP_RG = exports.LMS_TO_WSYBRG = void 0;
+    exports.coneExcitation = coneExcitation;
+    exports.opponentRaw = opponentRaw;
+    exports.rgbToOpponent = rgbToOpponent;
+    exports.LMS_TO_WSYBRG = [
+        [0.6, 0.4, 0.0],
+        [0.24, 0.105, -0.7],
+        [1.2, -1.6, 0.4],
+    ];
+    exports.OPP_RG = 2;
+    function coneExcitation(stimulus, cones) {
+        return [(0, spectrum_2.trapzDot)(stimulus, cones.l), (0, spectrum_2.trapzDot)(stimulus, cones.m), (0, spectrum_2.trapzDot)(stimulus, cones.s)];
+    }
+    function opponentRaw(stimulus, cones) {
+        return (0, linalg_1.matVec)(exports.LMS_TO_WSYBRG, coneExcitation(stimulus, cones));
+    }
+    function rgbToOpponent(cones, primaries) {
+        const raw = (0, linalg_1.fromColumns)(opponentRaw(primaries[0], cones), opponentRaw(primaries[1], cones), opponentRaw(primaries[2], cones));
+        const norm = (0, linalg_1.rowSums)(raw);
+        return { matrix: (0, linalg_1.scaleRows)(raw, norm), norm };
+    }
+});
+define("colorimetry", ["require", "exports", "linalg"], function (require, exports, linalg_2) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.SRGB_DECODE_THRESHOLD = exports.XYZ_TO_P3 = exports.P3_TO_XYZ = exports.XYZ_TO_SRGB = exports.SRGB_TO_XYZ = exports.D65_XY = void 0;
+    exports.xyToXYZ = xyToXYZ;
+    exports.rgbToXyzFromPrimaries = rgbToXyzFromPrimaries;
+    exports.srgbDecode = srgbDecode;
+    exports.srgbEncode = srgbEncode;
+    exports.srgb8ToLinear = srgb8ToLinear;
+    exports.xyzToLab = xyzToLab;
+    exports.xyzToXy = xyzToXy;
+    exports.xyToUv = xyToUv;
+    exports.deltaUv = deltaUv;
+    exports.D65_XY = [0.3127, 0.329];
+    exports.SRGB_TO_XYZ = [
+        [0.4124, 0.3576, 0.1805],
+        [0.2126, 0.7152, 0.0722],
+        [0.0193, 0.1192, 0.9505],
+    ];
+    exports.XYZ_TO_SRGB = (0, linalg_2.inv)(exports.SRGB_TO_XYZ);
+    function xyToXYZ(xy, Y = 1) {
+        const [x, y] = xy;
+        return [(x * Y) / y, Y, ((1 - x - y) * Y) / y];
+    }
+    function rgbToXyzFromPrimaries(r, g, b, white = exports.D65_XY) {
+        const m = (0, linalg_2.fromColumns)(xyToXYZ(r), xyToXYZ(g), xyToXYZ(b));
+        const s = (0, linalg_2.matVec)((0, linalg_2.inv)(m), xyToXYZ(white));
+        return [
+            [m[0][0] * s[0], m[0][1] * s[1], m[0][2] * s[2]],
+            [m[1][0] * s[0], m[1][1] * s[1], m[1][2] * s[2]],
+            [m[2][0] * s[0], m[2][1] * s[1], m[2][2] * s[2]],
+        ];
+    }
+    exports.P3_TO_XYZ = rgbToXyzFromPrimaries([0.68, 0.32], [0.265, 0.69], [0.15, 0.06]);
+    exports.XYZ_TO_P3 = (0, linalg_2.inv)(exports.P3_TO_XYZ);
+    exports.SRGB_DECODE_THRESHOLD = 0.0031308 * 12.92;
+    function srgbDecode(v) {
+        return v <= exports.SRGB_DECODE_THRESHOLD ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    function srgbEncode(l) {
+        return l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
+    }
+    function srgb8ToLinear(rgb8) {
+        return [srgbDecode(rgb8[0] / 255), srgbDecode(rgb8[1] / 255), srgbDecode(rgb8[2] / 255)];
+    }
+    function labF(t) {
+        return t > (24 / 116) ** 3 ? Math.cbrt(t) : (841 / 108) * t + 16 / 116;
+    }
+    function xyzToLab(xyz, white = exports.D65_XY) {
+        const [xn, yn, zn] = xyToXYZ(white);
+        const fx = labF(xyz[0] / xn);
+        const fy = labF(xyz[1] / yn);
+        const fz = labF(xyz[2] / zn);
+        return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    }
+    function xyzToXy(xyz) {
+        const s = xyz[0] + xyz[1] + xyz[2];
+        return [xyz[0] / s, xyz[1] / s];
+    }
+    function xyToUv(xy) {
+        const [x, y] = xy;
+        const d = -2 * x + 12 * y + 3;
+        return [(4 * x) / d, (9 * y) / d];
+    }
+    function deltaUv(a, b) {
+        const ua = xyToUv(a);
+        const ub = xyToUv(b);
+        return Math.hypot(ua[0] - ub[0], ua[1] - ub[1]);
+    }
+});
+define("deltaE2000", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.deltaE2000 = deltaE2000;
+    const DEG = Math.PI / 180;
+    const POW25_7 = Math.pow(25, 7);
+    function hueDeg(b, a) {
+        if (a === 0 && b === 0)
+            return 0;
+        const h = Math.atan2(b, a) / DEG;
+        return h >= 0 ? h : h + 360;
+    }
+    function deltaE2000(lab1, lab2) {
+        const [L1, a1, b1] = lab1;
+        const [L2, a2, b2] = lab2;
+        const Cab = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2;
+        const Cab7 = Math.pow(Cab, 7);
+        const G = 0.5 * (1 - Math.sqrt(Cab7 / (Cab7 + POW25_7)));
+        const a1p = (1 + G) * a1;
+        const a2p = (1 + G) * a2;
+        const C1p = Math.hypot(a1p, b1);
+        const C2p = Math.hypot(a2p, b2);
+        const h1p = hueDeg(b1, a1p);
+        const h2p = hueDeg(b2, a2p);
+        const dLp = L2 - L1;
+        const dCp = C2p - C1p;
+        let dhp = 0;
+        if (C1p * C2p !== 0) {
+            dhp = h2p - h1p;
+            if (dhp > 180)
+                dhp -= 360;
+            else if (dhp < -180)
+                dhp += 360;
+        }
+        const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * DEG);
+        const Lbp = (L1 + L2) / 2;
+        const Cbp = (C1p + C2p) / 2;
+        let hbp = h1p + h2p;
+        if (C1p * C2p !== 0) {
+            if (Math.abs(h1p - h2p) <= 180)
+                hbp = (h1p + h2p) / 2;
+            else if (h1p + h2p < 360)
+                hbp = (h1p + h2p + 360) / 2;
+            else
+                hbp = (h1p + h2p - 360) / 2;
+        }
+        const T = 1 -
+            0.17 * Math.cos((hbp - 30) * DEG) +
+            0.24 * Math.cos(2 * hbp * DEG) +
+            0.32 * Math.cos((3 * hbp + 6) * DEG) -
+            0.2 * Math.cos((4 * hbp - 63) * DEG);
+        const dTheta = 30 * Math.exp(-(((hbp - 275) / 25) ** 2));
+        const Cbp7 = Math.pow(Cbp, 7);
+        const RC = 2 * Math.sqrt(Cbp7 / (Cbp7 + POW25_7));
+        const SL = 1 + (0.015 * (Lbp - 50) ** 2) / Math.sqrt(20 + (Lbp - 50) ** 2);
+        const SC = 1 + 0.045 * Cbp;
+        const SH = 1 + 0.015 * Cbp * T;
+        const RT = -Math.sin(2 * dTheta * DEG) * RC;
+        const l = dLp / SL;
+        const c = dCp / SC;
+        const h = dHp / SH;
+        return Math.sqrt(l * l + c * c + h * h + RT * c * h);
+    }
+});
+define("display", ["require", "exports", "colorimetry", "linalg", "spectrum"], function (require, exports, colorimetry_1, linalg_3, spectrum_3) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.spectrumXyz = spectrumXyz;
+    exports.primaryChromaticities = primaryChromaticities;
+    exports.spectralRgbToXyz = spectralRgbToXyz;
+    exports.displayRgbToXyz = displayRgbToXyz;
+    exports.displayXyzToRgb = displayXyzToRgb;
+    exports.srgb8ToDisplayLinear = srgb8ToDisplayLinear;
+    function spectrumXyz(s, cmfs) {
+        return [(0, spectrum_3.riemannDot)(s, cmfs.x), (0, spectrum_3.riemannDot)(s, cmfs.y), (0, spectrum_3.riemannDot)(s, cmfs.z)];
+    }
+    function primaryChromaticities(p, cmfs) {
+        return [(0, colorimetry_1.xyzToXy)(spectrumXyz(p.primaries[0], cmfs)), (0, colorimetry_1.xyzToXy)(spectrumXyz(p.primaries[1], cmfs)), (0, colorimetry_1.xyzToXy)(spectrumXyz(p.primaries[2], cmfs))];
+    }
+    function spectralRgbToXyz(p, cmfs) {
+        const r = spectrumXyz(p.primaries[0], cmfs);
+        const g = spectrumXyz(p.primaries[1], cmfs);
+        const b = spectrumXyz(p.primaries[2], cmfs);
+        const yw = r[1] + g[1] + b[1];
+        const sc = (v) => [v[0] / yw, v[1] / yw, v[2] / yw];
+        return (0, linalg_3.fromColumns)(sc(r), sc(g), sc(b));
+    }
+    function displayRgbToXyz(p, cmfs) {
+        if (p.space === "srgb")
+            return colorimetry_1.SRGB_TO_XYZ;
+        if (p.space === "display-p3")
+            return colorimetry_1.P3_TO_XYZ;
+        return spectralRgbToXyz(p, cmfs);
+    }
+    function displayXyzToRgb(p, cmfs) {
+        if (p.space === "srgb")
+            return colorimetry_1.XYZ_TO_SRGB;
+        if (p.space === "display-p3")
+            return colorimetry_1.XYZ_TO_P3;
+        return (0, linalg_3.inv)(spectralRgbToXyz(p, cmfs));
+    }
+    function srgb8ToDisplayLinear(rgb8, p, cmfs) {
+        const lin = (0, colorimetry_1.srgb8ToLinear)(rgb8);
+        if (p.space === "srgb")
+            return lin;
+        return (0, linalg_3.matVec)(displayXyzToRgb(p, cmfs), (0, linalg_3.matVec)(colorimetry_1.SRGB_TO_XYZ, lin));
+    }
+});
+define("types", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+});
+define("simulate", ["require", "exports", "display", "colorimetry", "linalg", "observer", "opponent", "spectrum"], function (require, exports, display_1, colorimetry_2, linalg_4, observer_1, opponent_1, spectrum_4) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.MAX_COMPENSATION = void 0;
+    exports.createContext = createContext;
+    exports.prepareObserver = prepareObserver;
+    exports.simulationMatrix = simulationMatrix;
+    exports.displayStimulus = displayStimulus;
+    exports.illuminantScale = illuminantScale;
+    exports.surfaceStimulus = surfaceStimulus;
+    exports.opponentSignals = opponentSignals;
+    exports.simulateStimulus = simulateStimulus;
+    exports.render = render;
+    exports.nominalToXyz = nominalToXyz;
+    function createContext(cones, display, cmfsXyz) {
+        const normal = (0, opponent_1.rgbToOpponent)(cones, display.primaries);
+        return { cones, display, cmfsXyz, normalInv: (0, linalg_4.inv)(normal.matrix), rgbToXyz: (0, display_1.displayRgbToXyz)(display, cmfsXyz) };
+    }
+    function prepareObserver(ctx, deltaM) {
+        const cones = (0, observer_1.anomalousCones)(ctx.cones, deltaM);
+        const { matrix, norm } = (0, opponent_1.rgbToOpponent)(cones, ctx.display.primaries);
+        return { deltaM, cones, rgbToOpp: matrix, norm };
+    }
+    exports.MAX_COMPENSATION = 4;
+    function checkK(k) {
+        if (!Number.isFinite(k) || k < 1 || k > exports.MAX_COMPENSATION) {
+            throw new RangeError(`compensation k must be within [1, ${exports.MAX_COMPENSATION}], got ${k}`);
+        }
+    }
+    function simulationMatrix(ctx, obs, k = 1) {
+        checkK(k);
+        const ma = obs.rgbToOpp;
+        const comp = [ma[0], ma[1], [ma[2][0] * k, ma[2][1] * k, ma[2][2] * k]];
+        return (0, linalg_4.matMul)(ctx.normalInv, comp);
+    }
+    function displayStimulus(rgbLinear, display, filter) {
+        const out = new Float64Array(spectrum_4.GRID_LENGTH);
+        const [pr, pg, pb] = display.primaries;
+        for (let i = 0; i < spectrum_4.GRID_LENGTH; i++) {
+            const v = rgbLinear[0] * (pr[i] ?? 0) + rgbLinear[1] * (pg[i] ?? 0) + rgbLinear[2] * (pb[i] ?? 0);
+            out[i] = filter ? v * (filter[i] ?? 0) : v;
+        }
+        return out;
+    }
+    function illuminantScale(ctx, illuminant) {
+        const [pr, pg, pb] = ctx.display.primaries;
+        const yWhite = (0, spectrum_4.riemannDot)(pr, ctx.cmfsXyz.y) + (0, spectrum_4.riemannDot)(pg, ctx.cmfsXyz.y) + (0, spectrum_4.riemannDot)(pb, ctx.cmfsXyz.y);
+        return yWhite / (0, spectrum_4.riemannDot)(illuminant, ctx.cmfsXyz.y);
+    }
+    function surfaceStimulus(reflectance, illuminant, scale, filter) {
+        const out = new Float64Array(spectrum_4.GRID_LENGTH);
+        for (let i = 0; i < spectrum_4.GRID_LENGTH; i++) {
+            const v = scale * (reflectance[i] ?? 0) * (illuminant[i] ?? 0);
+            out[i] = filter ? v * (filter[i] ?? 0) : v;
+        }
+        return out;
+    }
+    function opponentSignals(stimulus, obs, k = 1) {
+        checkK(k);
+        const raw = (0, linalg_4.matVec)(opponent_1.LMS_TO_WSYBRG, (0, opponent_1.coneExcitation)(stimulus, obs.cones));
+        const opp = [raw[0] / obs.norm[0], raw[1] / obs.norm[1], raw[2] / obs.norm[2]];
+        opp[opponent_1.OPP_RG] *= k;
+        return opp;
+    }
+    function simulateStimulus(ctx, stimulus, obs, k = 1) {
+        return (0, linalg_4.matVec)(ctx.normalInv, opponentSignals(stimulus, obs, k));
+    }
+    const GAMUT_EPS = 1e-6;
+    function render(ctx, rgbLinear, output = "srgb") {
+        if (!rgbLinear.every(Number.isFinite))
+            throw new RangeError("render: colour contains NaN or Infinity");
+        const xyz = (0, linalg_4.matVec)(ctx.rgbToXyz, rgbLinear);
+        const out = output === "display-p3" ? (0, linalg_4.matVec)(colorimetry_2.XYZ_TO_P3, xyz) : (0, linalg_4.matVec)(colorimetry_2.XYZ_TO_SRGB, xyz);
+        const inGamut = out.every((v) => v >= -GAMUT_EPS && v <= 1 + GAMUT_EPS);
+        const enc = out.map((v) => (0, colorimetry_2.srgbEncode)(Math.min(1, Math.max(0, v))).toFixed(5));
+        const css = `color(${output} ${enc.join(" ")})`;
+        return { linearRgb: out, inGamut, css, lab: (0, colorimetry_2.xyzToLab)(xyz) };
+    }
+    function nominalToXyz(rgb, space) {
+        return (0, linalg_4.matVec)(space === "display-p3" ? colorimetry_2.P3_TO_XYZ : colorimetry_2.SRGB_TO_XYZ, rgb);
+    }
+});
+define("data", ["require", "exports", "spectrum"], function (require, exports, spectrum_5) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.exactGrid = exactGrid;
+    exports.parseCones = parseCones;
+    exports.parseXyz = parseXyz;
+    exports.parseDisplays = parseDisplays;
+    exports.parseIlluminants = parseIlluminants;
+    exports.parseSwatch = parseSwatch;
+    function exactGrid(s) {
+        if (s.start !== spectrum_5.GRID_START || s.step !== spectrum_5.GRID_STEP || s.values.length !== spectrum_5.GRID_LENGTH) {
+            throw new Error(`expected ${spectrum_5.GRID_LENGTH} samples from ${spectrum_5.GRID_START} nm in ${spectrum_5.GRID_STEP} nm steps`);
+        }
+        return Float64Array.from(s.values);
+    }
+    function parseCones(j) {
+        return { l: exactGrid(j.l), m: exactGrid(j.m), s: exactGrid(j.s) };
+    }
+    function parseXyz(j) {
+        return { x: exactGrid(j.x), y: exactGrid(j.y), z: exactGrid(j.z) };
+    }
+    const SPACES = ["srgb", "display-p3", "own"];
+    const PROVENANCES = ["colour-science", "gauss-placeholder", "measured"];
+    function parseDisplays(j) {
+        return j.displays.map((d) => {
+            const space = SPACES.find((s) => s === d.space);
+            const provenance = PROVENANCES.find((p) => p === d.provenance);
+            if (!space || !provenance)
+                throw new Error(`display ${d.id}: unknown space or provenance`);
+            return {
+                id: d.id,
+                nameKey: d.nameKey,
+                space,
+                provenance,
+                primaries: [exactGrid(d.primaries.r), exactGrid(d.primaries.g), exactGrid(d.primaries.b)],
+            };
+        });
+    }
+    function parseIlluminants(j) {
+        return j.illuminants.map((i) => ({
+            id: i.id,
+            nameKey: i.nameKey,
+            spd: exactGrid(i.spd),
+            ...(i.cct === undefined ? {} : { cct: i.cct }),
+        }));
+    }
+    function parseSwatch(s) {
+        if (s.kind !== "display" && s.kind !== "surface")
+            throw new Error(`swatch ${s.id}: unknown kind`);
+        const out = { id: s.id, nameKey: s.nameKey, origin: s.origin, kind: s.kind, tags: [...s.tags] };
+        if (s.confusionPair !== undefined)
+            out.confusionPair = s.confusionPair;
+        if (s.kind === "display") {
+            const [r, g, b] = s.srgb8 ?? [];
+            if (![r, g, b].every((v) => Number.isInteger(v) && v >= 0 && v <= 255)) {
+                throw new Error(`swatch ${s.id}: srgb8 must be three integers 0..255`);
+            }
+            out.srgb8 = [r, g, b];
+        }
+        else {
+            if (!s.reflectance)
+                throw new Error(`swatch ${s.id}: reflectance missing`);
+            out.reflectance = (0, spectrum_5.toComputeGrid)(s.reflectance);
+        }
+        return out;
+    }
+});
+define("index", ["require", "exports", "linalg", "spectrum", "observer", "opponent", "colorimetry", "deltaE2000", "display", "simulate", "data"], function (require, exports, linalg_5, spectrum_6, observer_2, opponent_2, colorimetry_3, deltaE2000_1, display_2, simulate_1, data_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    __exportStar(linalg_5, exports);
+    __exportStar(spectrum_6, exports);
+    __exportStar(observer_2, exports);
+    __exportStar(opponent_2, exports);
+    __exportStar(colorimetry_3, exports);
+    __exportStar(deltaE2000_1, exports);
+    __exportStar(display_2, exports);
+    __exportStar(simulate_1, exports);
+    __exportStar(data_1, exports);
+});
+
+return Object.freeze(m["index"]);})();
+(function(){var C=FarbenCore,r=[];
+function row(name,ok,detail){r.push("<tr><td>"+name+"</td><td>"+(ok?"✓ bestanden":"✗ fehlgeschlagen")+"</td><td>"+detail+"</td></tr>");}
+var d1=C.deltaE2000([50,2.6772,-79.7751],[50,0,-82.7485]);row("ΔE2000, Sharma-Paar 1 (Soll 2,0425)",Math.abs(d1-2.0425)<1e-4,d1.toFixed(4));
+var d2=C.deltaE2000([50,2.5,0],[73,25,-18]);row("ΔE2000, Sharma-Paar 17 (Soll 27,1492)",Math.abs(d2-27.1492)<1e-4,d2.toFixed(4));
+var w=0;for(var i=0;i<256;i++){w=Math.max(w,Math.abs(C.srgbEncode(C.srgbDecode(i/255))*255-i));}row("sRGB: Kodieren nach Dekodieren, 0–255",w<1e-9,"max. Abweichung "+w.toExponential(1));
+var lab=C.xyzToLab(C.xyToXYZ(C.D65_XY));row("D65-Weiß ergibt L*=100, a*=b*=0",Math.abs(lab[0]-100)<1e-9&&Math.abs(lab[1])<1e-9&&Math.abs(lab[2])<1e-9,lab.map(function(x){return x.toFixed(6);}).join(" / "));
+var I=C.matMul(C.SRGB_TO_XYZ,C.XYZ_TO_SRGB),e=0;for(var a=0;a<3;a++)for(var b=0;b<3;b++)e=Math.max(e,Math.abs(I[a][b]-(a===b?1:0)));row("sRGB↔XYZ-Matrizen sind invers",e<1e-12,"max. Abweichung "+e.toExponential(1));
+document.getElementById("selfcheck").innerHTML=r.join("");})();
+</script>
+</body>
+</html>
