@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farbabgleich-Tool · 0.0.0-dev+c9cf7b0</title>
+<title>Farbabgleich-Tool · 0.0.0-dev+c7a874c</title>
 <style>
   :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
   body { max-width: 40rem; margin: 0 auto; padding: 1rem; }
@@ -17,7 +17,7 @@
 <body>
 <header>
   <h1>Farbabgleich-Tool für Deuteranomalie</h1>
-  <p>Version <span class="badge" id="app-version">0.0.0-dev+c9cf7b0</span></p>
+  <p>Version <span class="badge" id="app-version">0.0.0-dev+c7a874c</span></p>
 </header>
 <main>
   <p>Das Tool ist in Entwicklung. Es soll zeigen, wie Menschen mit Deuteranomalie und Normalsichtige Farben wahrnehmen: spektral berechnet, unter verschiedenem Licht, auf Bildschirm oder Oberfläche, mit oder ohne Filterbrille. Es läuft später offline als Web-App.</p>
@@ -31,7 +31,8 @@
 <li>Öffentliche Seite https://jaibai5.github.io/farbabgleich-tool/ als Platzhalter mit Versionsnummer und Versionsverlauf.</li>
 <li>MS1: Datenpipeline (<code>data-pipeline/</code>, Python + colour-science 0.4.7) erzeugt Zapfenkurven, Normspektralwerte, D65, Display-Profile, 20 Testfarben, Oberflächenspektren und Referenzwerte samt Manifest mit Hashes.</li>
 <li>MS1: Rechenkern (<code>core/</code>, TypeScript): spektrale Kette, Machado-Simulation, Kompensation k, sRGB/P3, CIELAB, ΔE2000, Display-Profile (Referenz-CRT, sRGB-LCD und OLED-P3 als Gauß-Platzhalter).</li>
-<li>MS1: 56 Kern-Tests und 13 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2); Lint verbietet Netzwerk-APIs im Code.</li></ul></section>
+<li>MS1: 64 Kern-Tests und 13 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2, ergänzt nach den Reviews); Lint verbietet Netzwerk-APIs im Code.</li>
+<li>MS1: Sieben unabhängige Reviews (Physiker, Sehforscher, Mobile/Display, Architekt, QA, N1, N2) unter <code>docs/reviews/MS1/</code>.</li></ul></section>
 </main>
 </body>
 </html>
