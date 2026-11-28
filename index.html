@@ -1,112 +1,20 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farbabgleich-Tool · 0.1.0</title>
-<style>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
-  body { max-width: 40rem; margin: 0 auto; padding: 1rem; }
-  .badge { display: inline-block; border: 2px solid currentColor; border-radius: .4rem; padding: .1rem .5rem; font-weight: 600; }
-  section { border-top: 1px solid #8888; padding-top: .5rem; margin-top: 1rem; }
-  .date { font-weight: normal; }
-  h4 { margin: .5rem 0 0; }
-  details { margin: .3rem 0; } summary { cursor: pointer; } .st { font-weight: 600; white-space: nowrap; }
-  a { text-underline-offset: .15em; }
-</style>
-</head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#202124">
+  <meta name="description" content="Farbabgleich-Tool für Deuteranomalie: Simulation, offline">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Farbabgleich-Tool</title>
+  <script type="module" crossorigin src="./assets/index-BAgqdgG4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B44FgTzs.css">
+<link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 <body>
-<header>
-  <h1>Farbabgleich-Tool für Deuteranomalie</h1>
-  <p>Version <span class="badge" id="app-version">0.1.0</span></p>
-</header>
-<main>
-  <p>Das Tool ist in Entwicklung. Es soll zeigen, wie Menschen mit Deuteranomalie und Normalsichtige Farben wahrnehmen: spektral berechnet, unter verschiedenem Licht, auf Bildschirm oder Oberfläche, mit oder ohne Filterbrille. Es läuft später offline als Web-App.</p>
-  <p><strong>Hinweis:</strong> Das Tool ersetzt keine augenärztliche Diagnose.</p>
-  <h2>Testbericht Rechenkern</h2>
-  <p>Stand 2026-11-27: <strong>67 von 67 Tests bestanden</strong>. Der Rechenkern wird gegen die Referenzbibliothek colour-science geprüft (Simulation nach Machado 2009, Farbabstand ΔE2000, Farbräume). Eine bedienbare App gibt es ab Meilenstein MS2.</p>
-  <details><summary>colorimetry.test.ts: 4 von 4 bestanden</summary><ul><li><span class="st">✓ bestanden</span> colorimetry vs colour-science › sRGB and Display P3 matrices</li>
-<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › sRGB transfer functions</li>
-<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › XYZ and Lab of the 20 test colours</li>
-<li><span class="st">✓ bestanden</span> colorimetry vs colour-science › Lab of out-of-gamut and negative XYZ (unclipped values, Pflichtenheft 3.5)</li></ul></details>
-<details><summary>deltaE2000.test.ts: 3 von 3 bestanden</summary><ul><li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › Sharma et al. (2005) test pairs: published values and colour-science</li>
-<li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › is symmetric on the Sharma pairs</li>
-<li><span class="st">✓ bestanden</span> CIEDE2000 (gate: deviation &lt; 1e-4) › 300 random pairs against colour-science</li></ul></details>
-<details><summary>machado.test.ts: 36 von 36 bestanden</summary><ul><li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › test colours and ids match the reference</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › matrices for 0..20 nm agree with colour.matrix_anomalous_trichromacy_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 4 nm: every test colour dE2000 &lt; 0.5</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 8 nm: every test colour dE2000 &lt; 0.5</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 12 nm: every test colour dE2000 &lt; 0.5</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 16 nm: every test colour dE2000 &lt; 0.5</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01a: spectral recomputation vs colour-science (hard gate, dE2000 &lt; 0.5) › 20 nm: every test colour dE2000 &lt; 0.5</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 4 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 8 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 12 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 16 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 20 nm: report dE2000 to colour.matrix_cvd_Machado2009</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 4 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 8 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 12 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 16 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-01b: against the published Machado tables (E-01: reported, not a hard gate) › 20 nm implementation check with Smith &amp; Pokorny 1975 cones (not the app configuration): dE2000 &lt; 0.5 to the tables</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-02: 0 nm is the identity › max linear deviation &lt; 1e-9 (matrix and full spectral chain)</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › six pairs exist, three of them are gate pairs</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › rot-braun</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › rosa-grau</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › violett-blau</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › oliv-orange</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › blaugruen-grau</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › tuerkis-grau</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › negative control: a pure lightness difference is not compressed (dE12 / dE0 &gt;= 0.9)</li>
-<li><span class="st">✓ bestanden</span> QG-SIM-03: confusion pairs at 12 nm (E-02: dE12 &lt;= 0.5 dE0, dE0 &gt;= 10) › pair difference shrinks monotonically with the shift (2 nm steps)</li>
-<li><span class="st">✓ bestanden</span> chain properties › k = 1 gives bit-identical results to no compensation (F-08)</li>
-<li><span class="st">✓ bestanden</span> chain properties › k &gt; 1 enlarges the simulated difference of every confusion pair at 12 nm</li>
-<li><span class="st">✓ bestanden</span> chain properties › k only scales the red-green channel (WS and YB unchanged)</li>
-<li><span class="st">✓ bestanden</span> chain properties › spectral chain for display stimuli equals the Machado matrix</li>
-<li><span class="st">✓ bestanden</span> chain properties › is linear: sim(a x + b y) = a sim(x) + b sim(y)</li>
-<li><span class="st">✓ bestanden</span> chain properties › white stays white for every shift (row normalisation)</li>
-<li><span class="st">✓ bestanden</span> chain properties › rejects shifts outside 0..20 nm and k &lt; 1</li>
-<li><span class="st">✓ bestanden</span> chain properties › F-10: the peak of the anomalous M curve moves monotonically from M towards L</li>
-<li><span class="st">✓ bestanden</span> chain properties › condition number of Phi is finite up to 18 nm (input for the inverse mode, MS4)</li></ul></details>
-<details><summary>surfaces-displays.test.ts: 24 von 24 bestanden</summary><ul><li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › has 4-6 surface spectra with references</li>
-<li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › XYZ/Lab from the 1 nm original match colour.sd_to_XYZ; LMS match the Riemann sum</li>
-<li><span class="st">✓ bestanden</span> surfaces under D65 vs colour-science (gate dE2000 &lt; 0.1) › core functions: spectrumXyz and coneExcitation (trapezoidal rule, used by the chain) match the references</li>
-<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › normal observer (CIELAB) and simulated observers at 12 and 20 nm</li>
-<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › neutral surface stays nearly neutral for 0, 12 and 20 nm</li>
-<li><span class="st">✓ bestanden</span> raster: stored 5 nm, linearly interpolated to 1 nm vs 1 nm original (gate dE2000 &lt; 0.1) › grey surface under D65 renders nearly neutral for the normal observer</li>
-<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › srgb-lcd: primaries hit the targets (delta u'v' &lt; 0.005) or the deviation is documented</li>
-<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › oled-p3: primaries hit the targets (delta u'v' &lt; 0.005) or the deviation is documented</li>
-<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › srgb-lcd: RGB(1,1,1) is D65 with Y = 1</li>
-<li><span class="st">✓ bestanden</span> display profiles (Pflichtenheft 3.4) › oled-p3: RGB(1,1,1) is D65 with Y = 1</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › in-gamut colour: CSS string, flag, round trip</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › out-of-gamut colour is flagged, clipped for CSS, Lab from unclipped value</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › a P3 colour outside sRGB is flagged for sRGB output but not for P3 output</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › gamut tolerance: 1e-7 outside counts as inside, 1e-5 outside does not</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › sRGB-LCD context with P3 output</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › rejects NaN and Infinity instead of producing invalid CSS</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › sRGB red is inside Display P3</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › QG-SIM-03 on oled-p3 (ADR-0008): pairs differ at 0 nm, collapse at 20 nm, shrink monotonically</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › QG-SIM-03 on srgb-lcd (ADR-0008): pairs differ at 0 nm, collapse at 20 nm, shrink monotonically</li>
-<li><span class="st">✓ bestanden</span> output encoding and gamut flag (Pflichtenheft 3.6) › spectral vs nominal colorimetry of the Gauss profiles differs by less than dE2000 0.5 (REV-MS1-MD-03/PHY-06)</li>
-<li><span class="st">✓ bestanden</span> data validation and manifest › rejects data that is not on the compute grid</li>
-<li><span class="st">✓ bestanden</span> data validation and manifest › linear resampling keeps stored samples and zero-fills outside the domain</li>
-<li><span class="st">✓ bestanden</span> data validation and manifest › rejects invalid swatches</li>
-<li><span class="st">✓ bestanden</span> data validation and manifest › every data file used by the core is listed in the manifest (hashes: pytest)</li></ul></details>
-  <h2>Versionen</h2>
-  <section><h3>In Arbeit (noch nicht freigegeben)</h3>
-<p>Keine Einträge.</p></section>
-<section><h3>Version 0.1.0 <span class="date">(2026-11-27)</span> · <a href="versionen/v0.1.0.html">Diese Version öffnen</a></h3>
-<h4>Hinzugefügt</h4>
-<ul><li>Agentischer Workspace nach Strukturanweisung v3.4.1 (AGENTS.md, CLAUDE.md, <code>.agentic/</code>, Hooks, Versionsführung). Noch kein Programmcode.</li>
-<li><code>docs/LASTENHEFT.md</code> als Markdown-Fassung des Lastenhefts.</li>
-<li><code>docs/PFLICHTENHEFT.md</code> (freigegeben): Architektur, Rechenmodell, Datenmodell, Testplan, Rollen je Meilenstein.</li>
-<li>Öffentliche Seite https://jaibai5.github.io/farbabgleich-tool/ als Platzhalter mit Versionsnummer und Versionsverlauf.</li>
-<li>MS1: Datenpipeline (<code>data-pipeline/</code>, Python + colour-science 0.4.7) erzeugt Zapfenkurven, Normspektralwerte, D65, Display-Profile, 20 Testfarben, Oberflächenspektren und Referenzwerte samt Manifest mit Hashes.</li>
-<li>MS1: Rechenkern (<code>core/</code>, TypeScript): spektrale Kette, Machado-Simulation, Kompensation k, sRGB/P3, CIELAB, ΔE2000, Display-Profile (Referenz-CRT, sRGB-LCD und OLED-P3 als Gauß-Platzhalter).</li>
-<li>MS1: 67 Kern-Tests und 14 Pipeline-Tests (Abnahmetests Pflichtenheft 7.2, ergänzt nach den Reviews); Lint verbietet Netzwerk-APIs im Code.</li>
-<li>MS1: Verwechslungspaare fallen auf allen Display-Profilen zusammen; eindeutige Farbnamen (Oliv, Blaugrün, Hell-/Neutral-/Silbergrau); realistischere Platzhalter-Grundfarben; Testbericht des Rechenkerns auf der öffentlichen Seite.</li>
-<li>MS1: Sieben unabhängige Reviews (Physiker, Sehforscher, Mobile/Display, Architekt, QA, N1, N2) unter <code>docs/reviews/MS1/</code>.</li>
-<li>Release-Datei <code>farbabgleich-v0.1.0.html</code>: Rechenkern als Programmcode mit Selbsttest im Browser und Testbericht, ohne Spektraldaten (offline). Kandidaten erscheinen auf der öffentlichen Seite als „noch nicht freigegeben“.</li></ul></section>
-</main>
+  <!-- Static version marker for tools/deploy_pages.sh; the app renders its own visible badge. -->
+  <span hidden id="app-version">0.2.0-dev+a32e098</span>
+  <div id="root"></div>
+  <noscript>Diese App braucht JavaScript.</noscript>
 </body>
 </html>
